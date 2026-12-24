@@ -4,16 +4,19 @@
  */
 #include "main.h"
 
+#include "build_id.h"
 #include "clock.h"
 #include "dma.h"
 #include "fault.h"
 #include "gpio.h"
 #include "iwdg.h"
 #include "led.h"
+#include "message.h"
 #include "tim.h"
 #include "usb.h"
 
 #define PL_LOG_MODULE "main"
+#include "pl_link.h"
 #include "pl_log.h"
 #include "pl_rtt.h"
 
@@ -22,8 +25,14 @@
 /* Generated beside Error_Handler(), but not declared in a header. */
 void SystemClock_Config(void);
 
+#define STATUS_PERIOD_NS 1000000000u /* docs/protocol.md */
+
 /* The flash of the LED that says that the main loop runs. */
 enum { LED_PERIOD_MS = 1000, LED_ON_MS = 50 };
+
+static start_reason_t    start_reason;
+static pl_link_encoder_t encoder;
+static uint32_t          not_sent; /* frames that the port has refused */
 
 static bool log_output(void *ctx, const char *line, size_t len)
 {
@@ -43,6 +52,30 @@ static void log_init(void)
 
     pl_rtt_init(buffer, sizeof buffer);
     pl_log_init(&(pl_log_config_t){.output = log_output, .time_us = log_time_us});
+}
+
+static void send(uint8_t id, const uint8_t *payload, size_t size)
+{
+    uint8_t frame[PL_LINK_FRAME_SIZE(MESSAGE_STATUS_BYTES)]; /* the larger one of the messages */
+    const size_t frame_size = pl_link_encode(&encoder, frame, sizeof frame, id, payload, size);
+
+    if (!usb_write(frame, frame_size)) {
+        ++not_sent;
+    }
+}
+
+static void send_status(uint64_t now_ns)
+{
+    const status_t status = {
+        .time_ns = now_ns,
+        .build = BUILD_ID,
+        .start_reason = start_reason,
+        .not_sent = not_sent,
+    };
+    uint8_t payload[MESSAGE_STATUS_BYTES];
+
+    message_put_status(payload, &status);
+    send(MESSAGE_STATUS, payload, sizeof payload);
 }
 
 static void set_up(void)
@@ -66,17 +99,33 @@ static void set_up(void)
     MX_DMA_Init();
 
     log_init();
-    const start_reason_t reason = fault_start_reason();
-    PL_LOG_INFO("start reason %d", reason);
+    start_reason = fault_start_reason();
+    PL_LOG_INFO("start reason %d, build %08lx", start_reason, (unsigned long)BUILD_ID);
 
+    pl_link_encoder_init(&encoder);
     usb_start();
 }
 
 int main(void)
 {
+    uint64_t next_status_ns = 0u;
+
     set_up();
     for (;;) {
         HAL_IWDG_Refresh(&hiwdg);
+
+        const uint64_t now_ns = clock_now_ns();
+        const bool     opened = usb_opened();
+
+        if (opened) {
+            /* An empty frame. It ends the one that the PC may have begun to receive before. */
+            (void)usb_write(&(const uint8_t){0}, 1);
+        }
+        if (opened || now_ns >= next_status_ns) {
+            send_status(now_ns);
+            next_status_ns = now_ns + STATUS_PERIOD_NS;
+        }
+
         led_set(HAL_GetTick() % LED_PERIOD_MS < LED_ON_MS);
         __WFI();
     }

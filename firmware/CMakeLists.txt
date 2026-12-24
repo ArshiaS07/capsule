@@ -18,7 +18,16 @@ add_library(capsule_firmware OBJECT
     main.c
     usb.c)
 target_link_libraries(capsule_firmware PRIVATE
-    capsule::core stm32cubemx pl::log pl::ringbuf pl::rtt capsule_options)
+    capsule::core stm32cubemx pl::link pl::log pl::ringbuf pl::rtt capsule_options)
+
+set(build_id ${CMAKE_CURRENT_BINARY_DIR}/build_id/build_id.h)
+add_custom_target(capsule_build_id
+    COMMAND ${CMAKE_COMMAND} -DSOURCE_DIR=${PROJECT_SOURCE_DIR} -DHEADER=${build_id}
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/build_id.cmake
+    BYPRODUCTS ${build_id}
+    VERBATIM)
+add_dependencies(capsule_firmware capsule_build_id)
+target_include_directories(capsule_firmware PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/build_id)
 
 set(linker_script ${CMAKE_CURRENT_SOURCE_DIR}/cubemx/STM32F411xx_FLASH.ld)
 set_target_properties(capsule PROPERTIES SUFFIX .elf LINK_DEPENDS ${linker_script})

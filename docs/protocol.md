@@ -37,9 +37,9 @@ What the capsule is and how it is doing. The counts begin at 0 with the start of
 | Byte | Type | | Normal | Example |
 |---|---|---|---|---|
 | 0 | u64 | time of this report, ns | | 735,000,000,000 |
-| 8 | u32 | build: the first 8 digits of the firmware's commit | | 264d1e69 |
+| 8 | u32 | build: the first 8 digits of the firmware's commit, or 0 if a file was changed after it | | 264d1e69 |
 | 12 | u8 | version of the messages, now 1 | | 1 |
-| 13 | u8 | why the chip has started: 1 power, 2 button, 3 watchdog, 4 fault of the program, 5 on its own demand | 1 | 3 |
+| 13 | u8 | why the chip has started: 1 power, 2 button, 3 watchdog, 4 fault of the program, 5 software, which only a debug probe does | 1 | 3 |
 | 14 | u16 | samples per second | 3200 | 3200 |
 | 16 | u16 | samples per increment | 8 | 8 |
 | 18 | u16 | range of the gyroscope, °/s | 1000 | 1000 |

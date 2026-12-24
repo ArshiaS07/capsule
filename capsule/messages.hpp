@@ -39,7 +39,7 @@ enum class StartReason : std::uint8_t { power = 1, button, watchdog, fault, soft
 /// What the capsule is and how it is doing. The counts are since the start of the chip.
 struct Status {
     ChipTime time;
-    std::uint32_t build;  ///< the first 8 digits of the firmware's commit
+    std::uint32_t build;  ///< the first 8 digits of the firmware's commit, 0 if a file was changed
     StartReason start_reason;
 
     std::uint16_t rate;  ///< samples a second

@@ -38,7 +38,7 @@ typedef enum {
 /** @brief How the device is doing. */
 typedef struct {
     uint64_t       time_ns; /**< Of this report, since the start of the chip. */
-    uint32_t       build;   /**< First 8 digits of the firmware's commit. */
+    uint32_t       build; /**< First 8 digits of the firmware's commit, 0 if a file was changed. */
     start_reason_t start_reason;
     acq_counts_t   counts;
     uint32_t       sensor_starts;
