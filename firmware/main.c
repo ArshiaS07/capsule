@@ -3,9 +3,12 @@
  * @brief Set-up of the chip, and the main loop.
  */
 #include "main.h"
+
+#include "clock.h"
 #include "dma.h"
 #include "gpio.h"
 #include "iwdg.h"
+#include "tim.h"
 
 #define PL_LOG_MODULE "main"
 #include "pl_log.h"
@@ -31,12 +34,18 @@ static bool log_output(void *ctx, const char *line, size_t len)
     return pl_rtt_write_all(line, len);
 }
 
+static uint64_t log_time_us(void *ctx)
+{
+    (void)ctx;
+    return clock_now_ns() / 1000u;
+}
+
 static void log_init(void)
 {
     static uint8_t buffer[1024];
 
     pl_rtt_init(buffer, sizeof buffer);
-    pl_log_init(&(pl_log_config_t){.output = log_output});
+    pl_log_init(&(pl_log_config_t){.output = log_output, .time_us = log_time_us});
 }
 
 int main(void)
@@ -46,6 +55,8 @@ int main(void)
 
     HAL_Init();
     SystemClock_Config();
+    MX_TIM2_Init();
+    clock_start();
     log_init();
     MX_GPIO_Init();
 

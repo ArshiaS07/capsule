@@ -12,8 +12,11 @@ add_subdirectory(cubemx/cmake/stm32cubemx SYSTEM)
 
 # An OBJECT library: the linker takes all of it, so that a function here always replaces the weak one
 # of the HAL. From a static library it would not.
-add_library(capsule_firmware OBJECT main.c)
-target_link_libraries(capsule_firmware PRIVATE stm32cubemx pl::log pl::rtt capsule_options)
+add_library(capsule_firmware OBJECT
+    clock.c
+    main.c)
+target_link_libraries(capsule_firmware PRIVATE
+    capsule::core stm32cubemx pl::log pl::rtt capsule_options)
 
 set(linker_script ${CMAKE_CURRENT_SOURCE_DIR}/cubemx/STM32F411xx_FLASH.ld)
 set_target_properties(capsule PROPERTIES SUFFIX .elf LINK_DEPENDS ${linker_script})
