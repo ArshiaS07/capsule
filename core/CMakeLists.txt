@@ -3,6 +3,7 @@
 # become one program.
 
 set(parts
+    acquisition
     lsm6dsv16x
     sample_clock
     strapdown)
