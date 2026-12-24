@@ -7,3 +7,6 @@
 [submodule "external/pl-link"]
 	path = external/pl-link
 	url = ../pl-link
+[submodule "external/pl-record"]
+	path = external/pl-record
+	url = ../pl-record
