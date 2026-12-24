@@ -51,12 +51,27 @@ pl-record counts such a pause as a loss, since it cannot know better. `capsule-i
 
 ## Look at a recording
 
+`capsule-info` tells what is missing and why, and how hard the capsule was moved:
+
 ```
-build/release/apps/capsule-info capsule.bsr
+$ build/release/apps/capsule-info testdata/loose-wire.bsr
+testdata/loose-wire.bsr, 2026-12-24 19:00:22 UTC
+  firmware    46afb77a, running for 00:00:06, started by a debug probe
+  sensor      3200 samples a second, up to 1000 °/s and 8 g
+  received    964 increments in 00:00:03.005, 3 reports
+  missing     0.5959 s at 00:00:00.772
+  why         the samples did not come at their times: 1
+              the sensor was started again: 10
+  queue       16 of 256 words at most
+  largest     5.2 °/s, 1.16 g
+  temperature 25.0 to 25.3 °C
 ```
 
-It tells what is missing and why, and how hard the capsule was moved. It also reads a recording that is still being
-made. So `pl-record --seconds 2` and this command tell in a moment whether the capsule is ready.
+Here the wire that selects the sensor was loose for 0.3 s. The capsule started the sensor again until it answered, and
+0.6 s are missing. The motion is a foot against the table.
+
+It also reads a recording that is still being made. So `pl-record --seconds 2` and this command tell in a moment whether
+the capsule is ready.
 
 ## Use the library
 
