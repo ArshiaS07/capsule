@@ -22,6 +22,8 @@ void clock_start(void)
     assert(htim2.Init.Period == PERIOD_US - 1u);
 
     __HAL_DBGMCU_FREEZE_TIM2(); /* the time stands still while a debugger stops the processor */
+    clock_stop_beat();
+    (void)HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1); /* A15 is an output from now on */
     (void)HAL_TIM_Base_Start_IT(&htim2);
 }
 
@@ -30,6 +32,18 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *timer)
 {
     (void)timer;
     ++periods;
+}
+
+/* From here on the output changes only when the count passes the middle or begins again (RM0383 13.4.7,
+ * note on OC1M). So the first edge is one of the beat, no matter when this is called. */
+void clock_start_beat(void)
+{
+    MODIFY_REG(TIM2->CCMR1, TIM_CCMR1_OC1M, TIM_OCMODE_PWM1);
+}
+
+void clock_stop_beat(void)
+{
+    MODIFY_REG(TIM2->CCMR1, TIM_CCMR1_OC1M, TIM_OCMODE_FORCED_INACTIVE);
 }
 
 uint64_t clock_now_ns(void)

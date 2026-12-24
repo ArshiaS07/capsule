@@ -19,4 +19,12 @@ void clock_start(void);
  */
 uint64_t clock_now_ns(void);
 
+/** @name The beat that the sensor follows
+ *  A rising edge at A15 every LSM_REFERENCE_MS, from the start of the next period on. Without the beat
+ *  the line is low. */
+/** @{ */
+void clock_start_beat(void);
+void clock_stop_beat(void);
+/** @} */
+
 #endif /* CLOCK_H */
