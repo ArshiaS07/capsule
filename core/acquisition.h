@@ -8,7 +8,7 @@
  * One burst takes two transfers: the header, then the burst itself into a free buffer. While no buffer
  * is free, the data stays in the queue of the sensor, which holds 40 ms.
  *
- * Every fault ends the same way: its cause is counted, reading stops, acq_alive() becomes false and
+ * Every fault ends the same way: its cause is counted, reading stops, acq_watch() returns false and
  * the main loop starts the sensor again. It starts like this after power-up, too. So there is no other
  * way that runs only when something is broken, and nothing has to be known about the state in which
  * a fault has left the sensor.
@@ -80,8 +80,12 @@ void acq_start(acq_t *acq, uint64_t now_ns);
 /** @brief Something went wrong. Only the first cause counts, until the next acq_start(). */
 void acq_stop(acq_t *acq, acq_cause_t why);
 
-/** @brief False if the sensor has to be started: it was stopped, or has said nothing for 100 ms. */
-bool acq_alive(const acq_t *acq, uint64_t now_ns);
+/**
+ * @brief Stops the reading if the sensor has said nothing for 100 ms.
+ *
+ * @return false if it is stopped, for this or another reason, so that the sensor has to be started.
+ */
+bool acq_watch(acq_t *acq, uint64_t now_ns);
 
 /**
  * @brief Tells what to do now. Called after every event: when the pin rises, when a transfer has ended,

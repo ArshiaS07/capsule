@@ -50,12 +50,12 @@ void read_burst(acq_t &acq, std::uint64_t read_ns, const lsm_status_t &status = 
 TEST(Acquisition, IsStoppedUntilTheSensorHasStarted)
 {
     acq_t acq{};
-    EXPECT_FALSE(acq_alive(&acq, 0));
+    EXPECT_FALSE(acq_watch(&acq, 0));
     EXPECT_EQ(acq_next(&acq, true), ACQ_WAIT);
     EXPECT_EQ(acq_full(&acq), nullptr);
 
     acq_start(&acq, kStart);
-    EXPECT_TRUE(acq_alive(&acq, kStart));
+    EXPECT_TRUE(acq_watch(&acq, kStart));
     EXPECT_EQ(acq_next(&acq, true), ACQ_READ_HEADER);
 }
 
@@ -117,7 +117,7 @@ TEST(Acquisition, KeepsTheFirst200MillisecondsToItself)
     for (std::uint64_t at = kStart + 3 * kMs; at < kFollows; at += 3 * kMs) {
         read_burst(acq, at);
         ASSERT_EQ(acq_full(&acq), nullptr) << at;
-        ASSERT_TRUE(acq_alive(&acq, at));
+        ASSERT_TRUE(acq_watch(&acq, at));
     }
     read_burst(acq, kFollows - 1);
     EXPECT_EQ(acq_full(&acq), nullptr);
@@ -134,7 +134,7 @@ TEST(Acquisition, WaitsOnIfThereIsLessThanABurst)
         read_header(acq, status(words), kFollows);
         EXPECT_EQ(acq_next(&acq, false), ACQ_WAIT);
     }
-    EXPECT_TRUE(acq_alive(&acq, kFollows));
+    EXPECT_TRUE(acq_watch(&acq, kFollows));
     read_burst(acq, kFollows);
     EXPECT_NE(acq_full(&acq), nullptr);
 }
@@ -179,7 +179,7 @@ TEST(Acquisition, StopsAfterEveryFaultAndCanStartAgain)
         read_burst(acq, kFollows);
         fault.happen(acq);
 
-        EXPECT_FALSE(acq_alive(&acq, kFollows + 1));
+        EXPECT_FALSE(acq_watch(&acq, kFollows + 1));
         EXPECT_EQ(acq_next(&acq, true), ACQ_WAIT);
         EXPECT_EQ(acq_full(&acq), nullptr) << "what was read before is not handed out any more";
         EXPECT_LE(acq.counts.most_words, 256) << "a header without the settings tells nothing";
@@ -188,7 +188,7 @@ TEST(Acquisition, StopsAfterEveryFaultAndCanStartAgain)
         }
 
         acq_start(&acq, kFollows);
-        EXPECT_TRUE(acq_alive(&acq, kFollows));
+        EXPECT_TRUE(acq_watch(&acq, kFollows));
         read_burst(acq, kFollows + 200 * kMs);
         ASSERT_NE(acq_full(&acq), nullptr);
         EXPECT_TRUE(acq_full(&acq)->first);
@@ -226,17 +226,19 @@ TEST(Acquisition, IgnoresATransferThatEndsAfterTheStop)
     EXPECT_EQ(in_burst.counts.bursts, 0);
 }
 
-TEST(Acquisition, NoticesTheSilenceOfTheSensor)
+TEST(Acquisition, StopsWhenTheSensorIsSilent)
 {
     acq_t acq = started();
-    EXPECT_TRUE(acq_alive(&acq, kStart + 100 * kMs - 1));
-    EXPECT_FALSE(acq_alive(&acq, kStart + 100 * kMs));
+    EXPECT_TRUE(acq_watch(&acq, kStart + 100 * kMs - 1));
+    EXPECT_FALSE(acq_watch(&acq, kStart + 100 * kMs));
 
     acq = started();
-    read_burst(acq, kStart + 90 * kMs);
-    EXPECT_TRUE(acq_alive(&acq, kStart + 190 * kMs - 1));
-    EXPECT_FALSE(acq_alive(&acq, kStart + 190 * kMs));
-    EXPECT_TRUE(acq_alive(&acq, kStart + 80 * kMs)) << "a time from just before an interrupt";
+    read_burst(acq, kFollows); // into one of the two buffers
+    EXPECT_TRUE(acq_watch(&acq, kFollows - 10 * kMs)) << "a time from just before an interrupt";
+    EXPECT_TRUE(acq_watch(&acq, kFollows + 100 * kMs - 1));
+    EXPECT_FALSE(acq_watch(&acq, kFollows + 100 * kMs));
+    EXPECT_EQ(acq_next(&acq, true), ACQ_WAIT) << "nothing is read while the sensor is started";
+    EXPECT_THAT(acq.counts.stops, Each(0));
 }
 
 /// If the main loop is late, nobody has asked the sensor. If the queue was full, the header will tell.
@@ -245,11 +247,12 @@ TEST(Acquisition, DoesNotTakeALateMainLoopForSilence)
     acq_t acq = started();
     read_burst(acq, kFollows);
     read_burst(acq, kFollows + 1);
+    EXPECT_TRUE(acq_watch(&acq, kFollows + 150 * kMs));
     acq_release(&acq, kFollows + 150 * kMs);
-    EXPECT_TRUE(acq_alive(&acq, kFollows + 150 * kMs));
+    EXPECT_TRUE(acq_watch(&acq, kFollows + 150 * kMs));
 
     acq_release(&acq, kFollows + 240 * kMs);
-    EXPECT_FALSE(acq_alive(&acq, kFollows + 250 * kMs)) << "a buffer was free all this time";
+    EXPECT_FALSE(acq_watch(&acq, kFollows + 250 * kMs)) << "a buffer was free all this time";
 }
 
 TEST(Acquisition, KnowsHowFullTheQueueWas)

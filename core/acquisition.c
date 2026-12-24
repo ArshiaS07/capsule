@@ -30,9 +30,14 @@ void acq_stop(acq_t *acq, acq_cause_t why)
     }
 }
 
-bool acq_alive(const acq_t *acq, uint64_t now_ns)
+bool acq_watch(acq_t *acq, uint64_t now_ns)
 {
-    return acq->state != ACQ_STOPPED && now_ns < acq->heard_ns + SILENCE_NS;
+    const bool asked = acq->full < ACQ_BUFFERS; /* without a free buffer nobody asks the sensor */
+
+    if (asked && now_ns >= acq->heard_ns + SILENCE_NS) {
+        acq->state = ACQ_STOPPED;
+    }
+    return acq->state != ACQ_STOPPED;
 }
 
 acq_action_t acq_next(acq_t *acq, bool ready)
