@@ -26,7 +26,7 @@ static state_t            state;
 
 static void enter(state_t next)
 {
-    static uint8_t storage[4096];
+    static uint8_t storage[65536]; /* 21 kB come in a second */
 
     pl_ringbuf_init(&queue, storage, sizeof storage);
     state = next;

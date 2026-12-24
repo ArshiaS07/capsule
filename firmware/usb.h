@@ -2,9 +2,10 @@
  * @file  usb.h
  * @brief The USB serial port, from the capsule to the PC. What the PC sends is thrown away.
  *
- * The data waits in a queue of 4096 bytes, about 190 ms of it, until the PC takes it. The port knows
- * that a program has opened it by the line DTR, which Linux raises then. A program that is killed can
- * leave DTR up, so a port that looks open may be read by nobody.
+ * The data waits in a queue until the PC takes it. The queue holds 3 s of it, because a PC that is
+ * short of memory pauses: for 0.9 s, seen once. The port knows that a program has opened it by the
+ * line DTR, which Linux raises then. A program that is killed can leave DTR up, so a port that looks
+ * open may be read by nobody.
  *
  * All functions are for the main loop.
  */

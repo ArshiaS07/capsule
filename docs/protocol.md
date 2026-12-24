@@ -52,7 +52,7 @@ What the capsule is and how it is doing. The counts begin at 0 with the start of
 | 40 | u32 | wrong settings: the sensor had lost some | 0 | 5 |
 | 44 | u32 | out of step: samples were missing, or did not come at their times | 0 | 6 |
 | 48 | u32 | starts of the sensor | 1 | 21 |
-| 52 | u32 | not sent: frames that the PC did not take | grows only while the port is closed | 70,000 |
+| 52 | u32 | not sent: frames that the PC did not take. The capsule holds them for 3 s | grows only while the port is closed | 70,000 |
 
 Each of the five causes from byte 28 to 47 ends in the same way: the sensor is started again, and increments are missing
 for about a third of a second. The same happens when the sensor says nothing for 100 ms. That has no count of its own,
