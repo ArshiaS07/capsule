@@ -7,7 +7,8 @@
 
 /* A transfer fills them byte by byte. */
 _Static_assert(sizeof(lsm_header_t) == 28, "registers 06h to 21h");
-_Static_assert(sizeof(lsm_burst_t) == 112, "16 words of 7 bytes");
+_Static_assert(sizeof(lsm_word_t) == 7, "a tag and three values");
+_Static_assert(sizeof(lsm_burst_t) == LSM_BURST_WORDS * sizeof(lsm_word_t), "words without gaps");
 
 #define AT(address) ((address) - LSM_HEADER) /* place of a register in the settings */
 

@@ -64,7 +64,7 @@ typedef struct {
     uint8_t x[2], y[2], z[2];
 } lsm_word_t;
 
-/** @brief Burst as read from the queue, 112 bytes. */
+/** @brief Burst as read from the queue. */
 typedef struct {
     struct {
         lsm_word_t gyro, accel;
