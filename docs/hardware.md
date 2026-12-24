@@ -1,0 +1,76 @@
+# Hardware
+
+| Part | |
+|---|---|
+| Black Pill | WeAct STM32F411CEU6 board V2.0, with a crystal of 25 MHz |
+| Sensor module | "IM-9XX" with an ST LSM6DSV16X, a gyroscope and an accelerometer. It makes its 3.3 V from 5 V itself |
+| Debug probe | SEGGER J-Link, or another one for SWD. It puts the firmware on the chip and shows its log. The capsule works without it |
+
+The documents that are cited here are listed in [vendor/README.md](vendor/README.md).
+
+## Wiring
+
+| Sensor module | Black Pill | |
+|---|---|---|
+| VIN | 5V | supply, which comes from the USB socket |
+| GND | G | |
+| CS | B12 | SPI2, chip select |
+| SCL | B13 | SPI2, clock |
+| SDO | B14 | SPI2, from the sensor |
+| SDA | B15 | SPI2, to the sensor |
+| INT | A1 | INT1: samples are waiting |
+| FS | A15, through 1 kΩ | INT2: the beat that the sensor follows |
+| ACS, ADO, AC, AD | open | |
+
+- The resistor is there because the sensor holds INT2 low after a reset, until it is set up (DS13510 table 23). If the
+  chip drives it high in this time, the resistor limits the current.
+- AC and AD must not be connected to ground: the module has a place for resistors between them and the SPI lines
+  (IM-9XX, R5 to R8).
+- The schematic of the module shows an oscillator of 32.768 kHz, Y1, on the line of FS. It is not fitted, and must not
+  be, since it would drive against A15.
+
+| Probe, 20 pins | Black Pill |
+|---|---|
+| 1, VTref | 3.3V |
+| 7, SWDIO | SWDIO, which is A13 |
+| 9, SWCLK | SWCLK, which is A14 |
+| 13, SWO | B3. Set up, but nothing uses it yet |
+| 4, GND | GND |
+
+The USB socket is the only supply. No other one may be connected to 5V at the same time, because this pin and the
+socket are one line (Black Pill).
+
+## Set-up of the chip
+
+[`firmware/cubemx/capsule.ioc`](../firmware/cubemx/capsule.ioc) holds the set-up, and STM32CubeMX makes everything
+else in that folder from it. Nothing there is changed by hand.
+
+| | |
+|---|---|
+| Clocks | crystal of 25 MHz ÷ 25 × 192 = 192 MHz. Half of it for the processor, 96 MHz, and a quarter for USB, 48 MHz. The chip's limit of 100 MHz would need 200 or 400 MHz, from which USB cannot get its 48 |
+| SPI2 | 6 MHz of 10 that the sensor permits (DS13510 table 7), mode 3, with the DMA1 streams 3 and 4 |
+| TIM2 | counts microseconds. One period is 40 ms, half of it high, and goes out at A15 |
+| Watchdog | 500 ms, if its oscillator has the 32 kHz that it should have. It can have 17 to 47 kHz (DS10314 table 40), so it is 340 to 940 ms |
+| USB | full speed, a serial port. Linux shows it as `/dev/serial/by-id/usb-capsule_imu_…-if00` |
+| LED | C13, lights when the pin is low |
+| Button KEY | A0, low while it is pressed. Not used |
+| Crystal of 32.768 kHz | its pins are set up, but it does not run: ES0287 2.2.10 |
+
+Priorities of the interrupts, the most urgent first: TIM2 1, the sensor 2, USB 3, SysTick 15. The sensor's pin and its
+two DMA streams have the same one, so that none of them interrupts another.
+
+### Free for a radio
+
+USART2 (A2, A3), or SPI1 (A5, A6, A7) with B0, B1 and B10 and the DMA2 streams 0 and 3. Avoid B2, which is BOOT1 with a
+resistor to ground, and more than 3.3 V at B5 (ES0287 2.2.13).
+
+## Errata of the chip
+
+ES0287 lists what does not work as documented. What it means here:
+
+| | | |
+|---|---|---|
+| 2.1.3 | The return from an interrupt can start the wrong one | the write buffer is off |
+| 2.2.3 | With a debugger, the processor can go wrong when it wakes up | the clock of DMA1 is always on. This also lets the probe read the memory while the processor sleeps. Without it, it reads zeros and shows no log |
+| 2.2.7 | A peripheral needs a moment after its clock was switched on | the HAL waits |
+| 2.2.10 | A change at C13, the LED, disturbs the crystal of 32.768 kHz | nothing uses this crystal |
