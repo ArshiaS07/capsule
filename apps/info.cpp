@@ -67,7 +67,7 @@ void print_line(std::string_view name, std::format_string<Args...> format, Args&
 
 void print_capsule(const Status& status) {
     print_line("firmware", "{}, running for {:%T}, started by {}",
-               status.build == 0 ? "changed after its commit" : std::format("{:08x}", status.build),
+               status.build == 0 ? "uncommitted" : std::format("{:08x}", status.build),
                floor<seconds>(status.time.time_since_epoch()), text_of(status.start_reason));
     print_line("sensor", "{} samples a second, up to {} °/s and {} g", status.rate,
                status.gyro_range, status.accel_range);
