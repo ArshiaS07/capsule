@@ -12,21 +12,48 @@ _Static_assert(sizeof(lsm_burst_t) == LSM_BURST_WORDS * sizeof(lsm_word_t), "wor
 
 #define AT(address) ((address) - LSM_HEADER) /* place of a register in the settings */
 
+/* CTRL1 for the accelerometer and CTRL2 for the gyroscope: the mode that follows the reference, and 3200
+ * samples a second (DS 9.14 and 9.15, AN table 15). Without the rate the sensor is off. */
+enum { CTRL1 = 0x10, CTRL2 = 0x11, FOLLOW = 0x30, RATE = 0x0B };
+
+/* The mode of the queue: the newest word replaces the oldest (DS 9.8). With 0 the queue is off. */
+enum { FIFO_CTRL4 = 0x0A, CONTINUOUS = 0x06 };
+
 /* DS 9.4 to 9.23. Registers that are not named here are 0, as after a reset. */
 const uint8_t LSM_SETTINGS[LSM_SETTINGS_COUNT] = {
     [AT(0x06)] = LSM_REFERENCE_SAMPLES / 2, /* ODR_TRIG_CFG */
     [AT(0x07)] = LSM_BURST_WORDS,           /* FIFO_CTRL1: INT1 rises when one burst is waiting */
     [AT(0x09)] = 0xBB, /* FIFO_CTRL3: every sample of both sensors goes into the queue */
-    [AT(0x0A)] = 0x06, /* FIFO_CTRL4: continuous, the newest word replaces the oldest */
+    [AT(FIFO_CTRL4)] = CONTINUOUS,
     [AT(0x0D)] = 0x08, /* INT1_CTRL: level of the queue */
     [AT(0x0F)] = 0x70, /* WHO_AM_I, read only */
-    [AT(0x10)] = 0x3B, /* CTRL1: accelerometer follows the reference, 3200 Hz (AN table 15) */
-    [AT(0x11)] = 0x3B, /* CTRL2: gyroscope, the same */
+    [AT(CTRL1)] = FOLLOW | RATE,
+    [AT(CTRL2)] = FOLLOW | RATE,
     [AT(0x12)] = 0x44, /* CTRL3: as after a reset, the address counts up in a transfer */
     [AT(0x13)] = 0x01, /* CTRL4: the rising edges of the reference count */
     [AT(0x15)] = 0x03, /* CTRL6: 1000 deg/s */
     [AT(0x17)] = 0x02, /* CTRL8: 8 g */
 };
+
+const uint8_t LSM_RESET[2] = {0x01, 0x04}; /* FUNC_CFG_ACCESS: SW_POR (DS 9.1) */
+
+/* IF_CFG: no I2C and I3C, and pull-ups at the pins for other sensors, since nothing is connected there
+ * (DS 9.3). */
+const uint8_t LSM_PINS[2] = {0x03, 0x41};
+
+/* The first sample of the accelerometer comes 0.64 ms after this, and has no partner: the gyroscope
+ * begins one sample later. So the queue has to wait until both run (docs/hardware.md). */
+const uint8_t LSM_SWITCH_ON[3] = {CTRL1, FOLLOW | RATE, FOLLOW | RATE};
+const uint8_t LSM_OPEN_QUEUE[2] = {FIFO_CTRL4, CONTINUOUS};
+
+void lsm_prepare(uint8_t out[1 + LSM_SETTINGS_COUNT])
+{
+    out[0] = LSM_HEADER;
+    memcpy(&out[1], LSM_SETTINGS, sizeof LSM_SETTINGS);
+    out[1 + AT(FIFO_CTRL4)] = 0;
+    out[1 + AT(CTRL1)] = FOLLOW;
+    out[1 + AT(CTRL2)] = FOLLOW;
+}
 
 enum { TAG_GYRO = 0x01, TAG_ACCEL = 0x02 }; /* DS table 218 */
 

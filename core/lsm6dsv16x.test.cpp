@@ -9,9 +9,11 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <span>
 #include <vector>
 
 using testing::ElementsAre;
+using testing::ElementsAreArray;
 using testing::SizeIs;
 
 namespace
@@ -40,6 +42,26 @@ lsm_header_t header(std::uint8_t status1, std::uint8_t status2, int temperature 
 lsm_status_t status(const lsm_header_t &header)
 {
     return lsm_status(&header);
+}
+
+TEST(LsmStart, SwitchesOnTheSensorsAndThenTheQueue)
+{
+    std::array<std::uint8_t, 1 + LSM_SETTINGS_COUNT> prepared{};
+    lsm_prepare(prepared.data());
+    EXPECT_EQ(prepared.front(), LSM_HEADER);
+
+    const auto settings = std::span{prepared}.subspan(1);
+    const auto setting = [&](int address) { return settings.begin() + (address - LSM_HEADER); };
+    EXPECT_EQ(*setting(0x0A), 0x00) << "queue off";
+    EXPECT_EQ(*setting(0x10), 0x30) << "accelerometer off";
+    EXPECT_EQ(*setting(0x11), 0x30) << "gyroscope off";
+
+    const auto write = [&](std::span<const std::uint8_t> bytes) {
+        std::ranges::copy(bytes.subspan(1), setting(bytes.front()));
+    };
+    write(LSM_SWITCH_ON);
+    write(LSM_OPEN_QUEUE);
+    EXPECT_THAT(settings, ElementsAreArray(LSM_SETTINGS));
 }
 
 TEST(LsmStatus, HasTheWordsInTheQueue)

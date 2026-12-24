@@ -27,10 +27,14 @@ enum {
     LSM_RATE_HZ = 1000 * LSM_REFERENCE_SAMPLES / LSM_REFERENCE_MS,
     LSM_PERIOD_NS = 1000000000 / LSM_RATE_HZ,
 
+    LSM_RESET_MS = 30,    /**< See LSM_RESET. */
+    LSM_SWITCH_ON_MS = 2, /**< See LSM_SWITCH_ON. */
+
     LSM_GYRO_RANGE_DPS = 1000,
     LSM_ACCEL_RANGE_G = 8,
 
-    LSM_HEADER = 0x06,       /**< First register of the header, ODR_TRIG_CFG. */
+    LSM_READ = 0x80,   /**< Added to the address of a register to read from it on (DS 5.1.3). */
+    LSM_HEADER = 0x06, /**< First register of the header, ODR_TRIG_CFG. */
     LSM_SETTINGS_COUNT = 20, /**< Registers 06h to 19h. */
 
     LSM_QUEUE = 0x78,      /**< First register of the queue, FIFO_DATA_OUT_TAG (DS 9.84). */
@@ -40,6 +44,23 @@ enum {
 
 /** @brief Registers 06h to 19h of the running sensor. */
 extern const uint8_t LSM_SETTINGS[LSM_SETTINGS_COUNT];
+
+/**
+ * @name Start
+ * What goes over the bus to start the sensor, in this order (AN 3.3 and 5.7). Each is the address of a
+ * register, its value, and the values of the registers after it. At the end the sensor has
+ * LSM_SETTINGS.
+ */
+/** @{ */
+extern const uint8_t LSM_RESET[2]; /**< As after power-up. Then it needs LSM_RESET_MS of peace. */
+extern const uint8_t LSM_PINS[2];  /**< It listens to SPI only. */
+
+/** @brief All settings, but the sensors and the queue are still off. After it the reference begins. */
+void lsm_prepare(uint8_t out[1 + LSM_SETTINGS_COUNT]);
+
+extern const uint8_t LSM_SWITCH_ON[3];  /**< Both sensors. They need LSM_SWITCH_ON_MS. */
+extern const uint8_t LSM_OPEN_QUEUE[2]; /**< It begins with a word of the gyroscope then. */
+/** @} */
 
 /** @brief Header as read from the sensor, 28 bytes. */
 typedef struct {
