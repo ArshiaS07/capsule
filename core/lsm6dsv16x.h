@@ -34,7 +34,7 @@ enum {
     LSM_SETTINGS_COUNT = 20, /**< Registers 06h to 19h. */
 
     LSM_QUEUE = 0x78,      /**< First register of the queue, FIFO_DATA_OUT_TAG (DS 9.84). */
-    LSM_BURST_SAMPLES = 8, /**< Taken from the queue at a time. They make one increment. */
+    LSM_BURST_SAMPLES = 8, /**< Read at a time. They make an increment (docs/protocol.md, Rate). */
     LSM_BURST_WORDS = 2 * LSM_BURST_SAMPLES,
 };
 

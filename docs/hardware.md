@@ -77,6 +77,7 @@ with transfers at 6 MHz, the settings of the firmware and the beat of 25 Hz.
 | Which word comes first after the queue was emptied? | The one of the gyroscope, with the count 0, 3000 times of 3000 |
 | Where do the samples lie in the beat? | INT1 rises 623 µs after an edge of the beat, and every 2500 µs from there. Five starts gave 621 to 625 µs |
 | How even are they in between? | The sensor runs 0.05 % too fast by itself, and every edge puts it back by about 20 µs. So a sample can lie up to 23 µs off its place, and over a whole beat nothing adds up (`testdata/sensor-at-rest.txt`, 6 beats) |
+| Does a reading disturb the gyroscope? | A little. The eight samples from one reading to the next go from -0.11 to +0.12 °/s around their mean, always in the same way. With one reading for every two increments, every second increment is higher, by 0.09, 0.07 and 0.17 °/s in x, y and z. With one reading for each, they differ by less than 0.005 °/s, and the disturbance is a part of the zero error |
 
 ## Errata of the chip
 

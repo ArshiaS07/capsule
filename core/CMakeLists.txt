@@ -6,6 +6,7 @@ set(parts
     acquisition
     integrator
     lsm6dsv16x
+    message
     sample_clock
     strapdown)
 
@@ -18,7 +19,7 @@ target_link_libraries(capsule_core PRIVATE pl::byteorder capsule_options)
 if(NOT CMAKE_CROSSCOMPILING)
     list(TRANSFORM parts APPEND .test.cpp OUTPUT_VARIABLE tests)
     add_executable(capsule_core_test ${tests})
-    target_compile_definitions(capsule_core_test PRIVATE TESTDATA="${PROJECT_SOURCE_DIR}/testdata")
+    target_compile_definitions(capsule_core_test PRIVATE REPOSITORY="${PROJECT_SOURCE_DIR}")
     target_link_libraries(capsule_core_test PRIVATE capsule::core capsule_options GTest::gmock_main)
     gtest_discover_tests(capsule_core_test)
 endif()

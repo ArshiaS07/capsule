@@ -38,7 +38,7 @@ inline void read_hex(const std::string &digits, std::span<std::uint8_t> bytes)
 inline std::vector<Reading> sensor_at_rest()
 {
     std::vector<Reading> readings;
-    std::ifstream        file(TESTDATA "/sensor-at-rest.txt");
+    std::ifstream        file(REPOSITORY "/testdata/sensor-at-rest.txt");
     for (std::string line; std::getline(file, line);) {
         if (line.starts_with('#')) {
             continue;
