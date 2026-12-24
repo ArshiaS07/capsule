@@ -4,6 +4,7 @@
 
 set(parts
     acquisition
+    integrator
     lsm6dsv16x
     sample_clock
     strapdown)
