@@ -1,0 +1,34 @@
+# Checks that find bugs; style is clang-format's job.
+#
+#   Validate:  clang-tidy --verify-config
+#   Run:       cmake --workflow --preset tidy
+#
+# Disabled:
+#   bugprone-easily-swappable-parameters
+#       flags every function with two numbers beside each other.
+#   bugprone-random-generator-seed (cert-msc32-c, cert-msc51-cpp)
+#       the random numbers of a test must be the same every time.
+#   bugprone-throwing-static-initialization (cert-err58-cpp)
+#       flags the constants of tests. The core has no globals that change.
+#   clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling
+#       wants memcpy_s and the like from Annex K of C11, which no toolchain here has.
+#   performance-enum-size
+#       no enum is stored often enough for its size to matter.
+Checks: >
+  -*,
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  concurrency-*,
+  performance-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-random-generator-seed,
+  -cert-msc32-c,
+  -cert-msc51-cpp,
+  -bugprone-throwing-static-initialization,
+  -cert-err58-cpp,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
+  -performance-enum-size
+WarningsAsErrors: '*'
+HeaderFilterRegex: '/core/[^/]*\.h$'
+SystemHeaders: false

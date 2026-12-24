@@ -1,4 +1,9 @@
-# clangd reads compile flags from a build: configure it once (cmake --preset firmware) before
-# opening files in an editor.
+# clangd reads compile flags from the builds: configure both once before opening files in an editor
+# (cmake --preset host, cmake --preset firmware).
+CompileFlags:
+  CompilationDatabase: build/host
+---
+If:
+  PathMatch: firmware/.*
 CompileFlags:
   CompilationDatabase: build/firmware

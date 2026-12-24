@@ -28,11 +28,30 @@
         "CMAKE_BUILD_TYPE": "Debug",
         "CAPSULE_SANITIZERS": "address,undefined"
       }
+    },
+    {
+      "name": "host-clang",
+      "displayName": "The tests on a PC: Clang, AddressSanitizer + UBSan",
+      "inherits": "host",
+      "environment": { "CC": "clang", "CXX": "clang++" }
+    },
+    {
+      "name": "tidy",
+      "displayName": "Clang, clang-tidy on every file for a PC",
+      "inherits": "base",
+      "environment": { "CC": "clang", "CXX": "clang++" },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_CLANG_TIDY": "clang-tidy",
+        "CMAKE_CXX_CLANG_TIDY": "clang-tidy"
+      }
     }
   ],
   "buildPresets": [
     { "name": "firmware", "configurePreset": "firmware" },
-    { "name": "host", "configurePreset": "host" }
+    { "name": "host", "configurePreset": "host" },
+    { "name": "host-clang", "configurePreset": "host-clang" },
+    { "name": "tidy", "configurePreset": "tidy" }
   ],
   "testPresets": [
     {
@@ -40,7 +59,8 @@
       "configurePreset": "host",
       "output": { "outputOnFailure": true },
       "execution": { "noTestsAction": "error" }
-    }
+    },
+    { "name": "host-clang", "inherits": "host", "configurePreset": "host-clang" }
   ],
   "workflowPresets": [
     {
@@ -56,6 +76,21 @@
         { "type": "configure", "name": "host" },
         { "type": "build", "name": "host" },
         { "type": "test", "name": "host" }
+      ]
+    },
+    {
+      "name": "host-clang",
+      "steps": [
+        { "type": "configure", "name": "host-clang" },
+        { "type": "build", "name": "host-clang" },
+        { "type": "test", "name": "host-clang" }
+      ]
+    },
+    {
+      "name": "tidy",
+      "steps": [
+        { "type": "configure", "name": "tidy" },
+        { "type": "build", "name": "tidy" }
       ]
     }
   ]
