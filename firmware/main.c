@@ -11,6 +11,7 @@
 #include "iwdg.h"
 #include "led.h"
 #include "tim.h"
+#include "usb.h"
 
 #define PL_LOG_MODULE "main"
 #include "pl_log.h"
@@ -67,6 +68,8 @@ static void set_up(void)
     log_init();
     const start_reason_t reason = fault_start_reason();
     PL_LOG_INFO("start reason %d", reason);
+
+    usb_start();
 }
 
 int main(void)

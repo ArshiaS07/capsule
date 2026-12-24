@@ -15,9 +15,10 @@ add_subdirectory(cubemx/cmake/stm32cubemx SYSTEM)
 add_library(capsule_firmware OBJECT
     clock.c
     fault.c
-    main.c)
+    main.c
+    usb.c)
 target_link_libraries(capsule_firmware PRIVATE
-    capsule::core stm32cubemx pl::log pl::rtt capsule_options)
+    capsule::core stm32cubemx pl::log pl::ringbuf pl::rtt capsule_options)
 
 set(linker_script ${CMAKE_CURRENT_SOURCE_DIR}/cubemx/STM32F411xx_FLASH.ld)
 set_target_properties(capsule PROPERTIES SUFFIX .elf LINK_DEPENDS ${linker_script})
