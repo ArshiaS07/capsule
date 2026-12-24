@@ -55,8 +55,25 @@ What the capsule is and how it is doing. The counts begin at 0 with the start of
 | 52 | u32 | not sent: frames that the PC did not take. The capsule holds them for 3 s | grows only while the port is closed | 70,000 |
 
 Each of the five causes from byte 28 to 47 ends in the same way: the sensor is started again, and increments are missing
-for about a third of a second. The same happens when the sensor says nothing for 100 ms. That has no count of its own,
-but shows in the starts of the sensor.
+for as long as the fault lasted and 0.27 s more. The same happens when the sensor says nothing for 100 ms. That has no
+count of its own, but shows in the starts of the sensor.
+
+These faults were caused on the bench on 24 December 2026, with a debug probe or a changed program:
+
+| Fault | Counted as | Missing |
+|---|---|---|
+| the program stands still for 30 ms | nothing. 180 of the 256 words waited | nothing |
+| for 45, 60, 100 and 200 ms | overflow, or out of step | 0.32, 0.33, 0.37 and 0.47 s |
+| for 500 ms | the chip starts again, for reason 3 | until the port is opened again |
+| the sensor gets another range, or its gyroscope is switched off | wrong settings | 0.28 s |
+| its queue is switched off | out of step, or only a start | 0.37 to 0.42 s |
+| a transfer stops half-way | refused | 0.28 s |
+| the SPI has no clock | only a start | 0.37 s |
+| the beat stops | out of step | 0.27 s |
+| the select wire is loose for 0.3 s, for 1 s | out of step or wrong settings, and a start every 35 ms | 0.60 s, 1.26 s |
+| the PC takes nothing for 2.5 s, for 5 s | nothing, not sent | nothing, 1.69 s |
+| the program reads where no memory is, or finds itself wrong | the chip starts again, for reason 4 | until the port is opened again |
+| it hangs | the chip starts again, for reason 3 | until the port is opened again |
 
 ## Rate
 
