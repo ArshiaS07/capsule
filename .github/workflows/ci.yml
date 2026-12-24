@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        preset: [firmware, host, host-clang, tidy]
+        preset: [firmware, release, host, host-clang, tidy]
     steps:
       - uses: actions/checkout@v7
         with:

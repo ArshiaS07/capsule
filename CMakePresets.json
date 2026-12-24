@@ -20,6 +20,13 @@
       }
     },
     {
+      "name": "release",
+      "displayName": "The programs for a PC, optimized",
+      "inherits": "base",
+      "environment": { "CC": "gcc", "CXX": "g++" },
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo" }
+    },
+    {
       "name": "host",
       "displayName": "The tests on a PC: GCC, AddressSanitizer + UBSan",
       "inherits": "base",
@@ -49,6 +56,7 @@
   ],
   "buildPresets": [
     { "name": "firmware", "configurePreset": "firmware" },
+    { "name": "release", "configurePreset": "release" },
     { "name": "host", "configurePreset": "host" },
     { "name": "host-clang", "configurePreset": "host-clang" },
     { "name": "tidy", "configurePreset": "tidy" }
@@ -60,7 +68,8 @@
       "output": { "outputOnFailure": true },
       "execution": { "noTestsAction": "error" }
     },
-    { "name": "host-clang", "inherits": "host", "configurePreset": "host-clang" }
+    { "name": "host-clang", "inherits": "host", "configurePreset": "host-clang" },
+    { "name": "release", "inherits": "host", "configurePreset": "release" }
   ],
   "workflowPresets": [
     {
@@ -68,6 +77,14 @@
       "steps": [
         { "type": "configure", "name": "firmware" },
         { "type": "build", "name": "firmware" }
+      ]
+    },
+    {
+      "name": "release",
+      "steps": [
+        { "type": "configure", "name": "release" },
+        { "type": "build", "name": "release" },
+        { "type": "test", "name": "release" }
       ]
     },
     {

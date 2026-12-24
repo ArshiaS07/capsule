@@ -206,8 +206,8 @@ TEST(Decoder, CountsEveryKindOfDamage) {
     Sender sender;
     Bytes wrong_form = sender.increment(1);
     wrong_form[0] = 0xFF;  // the first block would be longer than the frame
-    Bytes too_long(1000, 0x11);
-    too_long.push_back(0);
+    Bytes too_long(1001, 0x11);
+    too_long.back() = 0;
     Decoder decoder;
     decode(decoder, sender.status(1));
     std::uint64_t damaged = 0;
