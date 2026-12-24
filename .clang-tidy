@@ -30,5 +30,5 @@ Checks: >
   -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
   -performance-enum-size
 WarningsAsErrors: '*'
-HeaderFilterRegex: '/core/[^/]*\.h$'
+HeaderFilterRegex: '/(core|capsule)/[^/]*\.(h|hpp)$'
 SystemHeaders: false

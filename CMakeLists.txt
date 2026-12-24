@@ -14,6 +14,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(CAPSULE_WARNINGS_AS_ERRORS "Treat warnings in capsule's own targets as errors" ${PROJECT_IS_TOP_LEVEL})
+option(CAPSULE_BUILD_TESTS "Build the tests for a PC (needs GoogleTest)" ${PROJECT_IS_TOP_LEVEL})
 set(CAPSULE_SANITIZERS "" CACHE STRING "Sanitizers for capsule's own targets, e.g. address,undefined")
 
 # Linked PRIVATE into capsule's own targets.
@@ -32,16 +33,22 @@ endif()
 
 if(CMAKE_CROSSCOMPILING)
     add_compile_options(-ffunction-sections -fdata-sections)  # the linker drops what is not used
+    set(CAPSULE_BUILD_TESTS OFF)
 else()
     enable_language(CXX)
+endif()
+if(CAPSULE_BUILD_TESTS)
     enable_testing()
     find_package(GTest REQUIRED)
     include(GoogleTest)
 endif()
 
 add_subdirectory(external/pl EXCLUDE_FROM_ALL SYSTEM)
+add_subdirectory(external/pl-link EXCLUDE_FROM_ALL SYSTEM)
 
 add_subdirectory(core)
 if(CMAKE_CROSSCOMPILING)
     add_subdirectory(firmware)
+else()
+    add_subdirectory(capsule)
 endif()

@@ -79,8 +79,8 @@ counts. Each increment has one reading of the sensor, since a reading disturbs t
 
 ## Changes
 
-Every change of a message raises the version. A reader knows one version, and takes a message only if it has exactly its
-size. The ids from 80h on are kept for messages to the capsule.
+Every change of a message raises the version. A reader knows one version. It takes a message only if it has exactly its
+size, and no increments after a STATUS of another version. The ids from 80h on are kept for messages to the capsule.
 
 ## Examples
 
