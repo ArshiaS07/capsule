@@ -27,6 +27,15 @@ probe-rs run --chip STM32F411CEUx build/firmware/firmware/capsule.elf
 
 This also shows the log, until Ctrl-C. `probe-rs attach` instead of `run` shows it without changing the firmware.
 
+## What the LED says
+
+| | |
+|---|---|
+| a short flash every second | all is well |
+| half a second on, half a second off | the sensor had to be started again since the port was opened, so increments are missing. The reports tell why |
+| quick blinking, five times a second | no increments, because the sensor does not answer. The log tells more |
+| on | the program has failed. The chip starts again within a second, and then the log tells where |
+
 ## Read it on a PC
 
 The capsule sends frames over its USB serial port. The library `capsule::decoder` turns the bytes into messages:

@@ -28,9 +28,6 @@ void SystemClock_Config(void);
 
 #define STATUS_PERIOD_NS 1000000000u /* docs/protocol.md */
 
-/* The flash of the LED that says that the main loop runs. */
-enum { LED_PERIOD_MS = 1000, LED_ON_MS = 50 };
-
 static start_reason_t    start_reason;
 static pl_link_encoder_t encoder;
 static uint32_t          not_sent; /* frames that the port has refused */
@@ -89,6 +86,18 @@ static void send_status(uint64_t now_ns)
     send(MESSAGE_STATUS, payload, sizeof payload);
 }
 
+/* What the LED says is in README.md. */
+static void show_state(uint32_t last_increment_ms, bool started_again)
+{
+    const uint32_t now_ms = HAL_GetTick();
+
+    if (now_ms - last_increment_ms > 500u) {
+        led_set(now_ms % 200u < 100u);
+    } else {
+        led_set(now_ms % 1000u < (started_again ? 500u : 50u));
+    }
+}
+
 static void set_up(void)
 {
     /* No write buffer: with it, the return from an interrupt can start the wrong one (ES0287 2.1.3). */
@@ -120,6 +129,8 @@ static void set_up(void)
 int main(void)
 {
     uint64_t next_status_ns = 0u;
+    uint32_t last_increment_ms = 0u;
+    uint32_t starts = 1u; /* of the sensor, when the port was opened. The first one is normal */
 
     set_up();
     for (;;) {
@@ -131,6 +142,7 @@ int main(void)
         if (opened) {
             /* An empty frame. It ends the one that the PC may have begun to receive before. */
             (void)usb_write(&(const uint8_t){0}, 1);
+            starts = sensor_starts();
         }
         if (opened || now_ns >= next_status_ns) {
             send_status(now_ns);
@@ -140,9 +152,10 @@ int main(void)
         increment_t increment;
         while (sensor_next(&increment)) {
             send_increment(&increment);
+            last_increment_ms = HAL_GetTick();
         }
 
-        led_set(HAL_GetTick() % LED_PERIOD_MS < LED_ON_MS);
+        show_state(last_increment_ms, sensor_starts() != starts);
         __WFI();
     }
 }
