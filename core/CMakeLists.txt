@@ -4,6 +4,7 @@
 
 set(parts
     lsm6dsv16x
+    sample_clock
     strapdown)
 
 list(TRANSFORM parts APPEND .c OUTPUT_VARIABLE sources)

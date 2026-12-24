@@ -75,7 +75,8 @@ with transfers at 6 MHz, the settings of the firmware and the beat of 25 Hz.
 | Can the registers 06h to 21h be read in one transfer? | Yes. In 100 rounds the settings were the same as read one by one, with the sensor off and on. 58,872 such transfers in 5 s, between the bursts, changed none of them. 1Fh is not documented, and always read 30h |
 | Is the mark of an overflow (FIFO_OVR_LATCHED) gone after the queue was emptied? | Yes, 200 times of 200, whether it had been read before or not. While the queue is full, every reading finds it set again |
 | Which word comes first after the queue was emptied? | The one of the gyroscope, with the count 0, 3000 times of 3000 |
-| Where do the samples lie in the beat? | INT1 rises 623 µs after an edge of the beat, and every 2500 µs from there. Five starts gave 621 to 625 µs, and within a second it moved by -8 to +19 µs |
+| Where do the samples lie in the beat? | INT1 rises 623 µs after an edge of the beat, and every 2500 µs from there. Five starts gave 621 to 625 µs |
+| How even are they in between? | The sensor runs 0.05 % too fast by itself, and every edge puts it back by about 20 µs. So a sample can lie up to 23 µs off its place, and over a whole beat nothing adds up (`testdata/sensor-at-rest.txt`, 6 beats) |
 
 ## Errata of the chip
 
