@@ -1,0 +1,10 @@
+# Build output, one folder per preset
+/build/
+
+# clangd's index
+/.cache/
+
+# Documents of the manufacturers, whose licences do not permit to pass them on.
+# The README there names the ones that are cited, and where to find them.
+/docs/vendor/*
+!/docs/vendor/README.md

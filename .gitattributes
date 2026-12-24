@@ -1,0 +1,2 @@
+# STM32CubeMX writes some files with CRLF line endings.
+* text=auto
