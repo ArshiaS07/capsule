@@ -19,11 +19,12 @@ The documents that are cited here are listed in [vendor/README.md](vendor/README
 | SDO | B14 | SPI2, from the sensor |
 | SDA | B15 | SPI2, to the sensor |
 | INT | A1 | INT1: samples are waiting |
-| FS | A15, through 1 kΩ | INT2: the beat that the sensor follows |
+| FS | A15, best through 1 kΩ | INT2: the beat that the sensor follows |
 | ACS, ADO, AC, AD | open | |
 
-- The resistor is there because the sensor holds INT2 low after a reset, until it is set up (DS13510 table 23). If the
-  chip drives it high in this time, the resistor limits the current.
+- The sensor holds INT2 low after a reset, until it is set up to listen there (DS13510 table 23). If the chip drives it
+  high in this time, a resistor limits the current. Without one, the beat must not start before the sensor listens, and
+  must stop when the sensor is reset.
 - AC and AD must not be connected to ground: the module has a place for resistors between them and the SPI lines
   (IM-9XX, R5 to R8).
 - The schematic of the module shows an oscillator of 32.768 kHz, Y1, on the line of FS. It is not fitted, and must not
@@ -63,6 +64,18 @@ two DMA streams have the same one, so that none of them interrupts another.
 
 USART2 (A2, A3), or SPI1 (A5, A6, A7) with B0, B1 and B10 and the DMA2 streams 0 and 3. Avoid B2, which is BOOT1 with a
 resistor to ground, and more than 3.3 V at B5 (ES0287 2.2.13).
+
+## How the sensor behaves
+
+The reading of the sensor rests on these answers, which its documents leave open. They were measured on 24 December 2026
+with transfers at 6 MHz, the settings of the firmware and the beat of 25 Hz.
+
+| | |
+|---|---|
+| Can the registers 06h to 21h be read in one transfer? | Yes. In 100 rounds the settings were the same as read one by one, with the sensor off and on. 58,872 such transfers in 5 s, between the bursts, changed none of them. 1Fh is not documented, and always read 30h |
+| Is the mark of an overflow (FIFO_OVR_LATCHED) gone after the queue was emptied? | Yes, 200 times of 200, whether it had been read before or not. While the queue is full, every reading finds it set again |
+| Which word comes first after the queue was emptied? | The one of the gyroscope, with the count 0, 3000 times of 3000 |
+| Where do the samples lie in the beat? | INT1 rises 623 µs after an edge of the beat, and every 2500 µs from there. Five starts gave 621 to 625 µs, and within a second it moved by -8 to +19 µs |
 
 ## Errata of the chip
 
