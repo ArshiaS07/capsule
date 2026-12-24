@@ -1,0 +1,35 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": { "CMAKE_EXPORT_COMPILE_COMMANDS": "ON" }
+    },
+    {
+      "name": "firmware",
+      "displayName": "The firmware, optimized, with its assertions",
+      "inherits": "base",
+      "toolchainFile": "${sourceDir}/external/embedded-tools/cmake/toolchains/arm-none-eabi-cortex-m4.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_C_FLAGS_RELWITHDEBINFO": "-O2 -g"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "firmware", "configurePreset": "firmware" }
+  ],
+  "workflowPresets": [
+    {
+      "name": "firmware",
+      "steps": [
+        { "type": "configure", "name": "firmware" },
+        { "type": "build", "name": "firmware" }
+      ]
+    }
+  ]
+}

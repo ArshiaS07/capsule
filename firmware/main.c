@@ -1,0 +1,67 @@
+/**
+ * @file  main.c
+ * @brief Set-up of the chip, and the main loop.
+ */
+#include "main.h"
+#include "dma.h"
+#include "gpio.h"
+#include "iwdg.h"
+
+#define PL_LOG_MODULE "main"
+#include "pl_log.h"
+#include "pl_rtt.h"
+
+#include <stdbool.h>
+
+/* Generated beside Error_Handler(), but not declared in a header. */
+void SystemClock_Config(void);
+
+/* The flash of the LED that says that the main loop runs. */
+enum { LED_PERIOD_MS = 1000, LED_ON_MS = 50 };
+
+/* The LED lies between the supply and the pin, so it lights when the pin is low. */
+static void led_set(bool on)
+{
+    HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin, on ? GPIO_PIN_RESET : GPIO_PIN_SET);
+}
+
+static bool log_output(void *ctx, const char *line, size_t len)
+{
+    (void)ctx;
+    return pl_rtt_write_all(line, len);
+}
+
+static void log_init(void)
+{
+    static uint8_t buffer[1024];
+
+    pl_rtt_init(buffer, sizeof buffer);
+    pl_log_init(&(pl_log_config_t){.output = log_output});
+}
+
+int main(void)
+{
+    /* No write buffer: with it, the return from an interrupt can start the wrong one (ES0287 2.1.3). */
+    SCnSCB->ACTLR |= SCnSCB_ACTLR_DISDEFWBUF_Msk;
+
+    HAL_Init();
+    SystemClock_Config();
+    log_init();
+    MX_GPIO_Init();
+
+    /* The clock of the DMA controller also keeps the memory awake while the processor sleeps. Without
+     * it the probe reads zeros there, and finds no log. */
+    MX_DMA_Init();
+
+    /* A debugger that stops the processor also stops the watchdog. */
+    __HAL_DBGMCU_FREEZE_IWDG();
+    MX_IWDG_Init();
+
+    PL_LOG_INFO("started, processor at %lu Hz", SystemCoreClock);
+
+    for (;;) {
+        HAL_IWDG_Refresh(&hiwdg);
+        led_set(HAL_GetTick() % LED_PERIOD_MS < LED_ON_MS);
+        __WFI();
+    }
+}
