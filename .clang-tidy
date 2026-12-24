@@ -29,6 +29,11 @@ Checks: >
   -cert-err58-cpp,
   -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
   -performance-enum-size
+CheckOptions:
+  # An exception that leaves main ends the program with its message, which is what is wanted.
+  bugprone-exception-escape.CheckMain: false
+  # value() checks the optional itself.
+  bugprone-unchecked-optional-access.IgnoreValueCalls: true
 WarningsAsErrors: '*'
-HeaderFilterRegex: '/(core|capsule)/[^/]*\.(h|hpp)$'
+HeaderFilterRegex: '/(core|capsule|apps)/[^/]*\.(h|hpp)$'
 SystemHeaders: false
