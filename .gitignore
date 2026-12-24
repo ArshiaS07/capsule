@@ -8,3 +8,8 @@
 # The README there names the ones that are cited, and where to find them.
 /docs/vendor/*
 !/docs/vendor/README.md
+
+# STM32CubeMX adds a build of its own to what it generates. It is not used here.
+/firmware/cubemx/CMakeLists.txt
+/firmware/cubemx/CMakePresets.json
+/firmware/cubemx/cmake/*.cmake
