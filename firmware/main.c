@@ -12,6 +12,7 @@
 #include "iwdg.h"
 #include "led.h"
 #include "message.h"
+#include "sensor.h"
 #include "tim.h"
 #include "usb.h"
 
@@ -64,12 +65,22 @@ static void send(uint8_t id, const uint8_t *payload, size_t size)
     }
 }
 
+static void send_increment(const increment_t *increment)
+{
+    uint8_t payload[MESSAGE_INCREMENT_BYTES];
+
+    message_put_increment(payload, increment);
+    send(MESSAGE_INCREMENT, payload, sizeof payload);
+}
+
 static void send_status(uint64_t now_ns)
 {
     const status_t status = {
         .time_ns = now_ns,
         .build = BUILD_ID,
         .start_reason = start_reason,
+        .counts = sensor_take_counts(),
+        .sensor_starts = sensor_starts(),
         .not_sent = not_sent,
     };
     uint8_t payload[MESSAGE_STATUS_BYTES];
@@ -124,6 +135,11 @@ int main(void)
         if (opened || now_ns >= next_status_ns) {
             send_status(now_ns);
             next_status_ns = now_ns + STATUS_PERIOD_NS;
+        }
+
+        increment_t increment;
+        while (sensor_next(&increment)) {
+            send_increment(&increment);
         }
 
         led_set(HAL_GetTick() % LED_PERIOD_MS < LED_ON_MS);

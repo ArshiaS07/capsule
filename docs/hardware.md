@@ -23,8 +23,8 @@ The documents that are cited here are listed in [vendor/README.md](vendor/README
 | ACS, ADO, AC, AD | open | |
 
 - The sensor holds INT2 low after a reset, until it is set up to listen there (DS13510 table 23). If the chip drives it
-  high in this time, a resistor limits the current. Without one, the beat must not start before the sensor listens, and
-  must stop when the sensor is reset.
+  high in this time, a resistor limits the current. The firmware starts the beat only when the sensor listens, and stops
+  it before it resets the sensor, so without a resistor this can happen only if the sensor resets itself.
 - AC and AD must not be connected to ground: the module has a place for resistors between them and the SPI lines
   (IM-9XX, R5 to R8).
 - The schematic of the module shows an oscillator of 32.768 kHz, Y1, on the line of FS. It is not fitted, and must not
@@ -76,6 +76,7 @@ with transfers at 6 MHz, the settings of the firmware and the beat of 25 Hz.
 | Is the mark of an overflow (FIFO_OVR_LATCHED) gone after the queue was emptied? | Yes, 200 times of 200, whether it had been read before or not. While the queue is full, every reading finds it set again |
 | Which word comes first after the queue was emptied? | The one of the gyroscope, with the count 0, 3000 times of 3000 |
 | And when the sensors are switched on? | If the queue is open already, a single one of the accelerometer, 123 times of 123, after 0.64 ms. The gyroscope begins one sample later. If the queue is opened 2 ms after the sensors, the one of the gyroscope, 640 times of 640, in every phase between two samples |
+| Does it matter how the lines rest while nothing is sent? | With the module that was tested, yes. During a pause with SDA high the sensor can lose its settings. Most likely the ground of the chip has no contact inside the module, and its current leaves through the lines that are low. SDA keeps the level of the last bit, and that is low after a reading |
 | Where do the samples lie in the beat? | INT1 rises 623 µs after an edge of the beat, and every 2500 µs from there. Five starts gave 621 to 625 µs |
 | How even are they in between? | The sensor runs 0.05 % too fast by itself, and every edge puts it back by about 20 µs. So a sample can lie up to 23 µs off its place, and over a whole beat nothing adds up (`testdata/sensor-at-rest.txt`, 6 beats) |
 | Does a reading disturb the gyroscope? | A little. The eight samples from one reading to the next go from -0.11 to +0.12 °/s around their mean, always in the same way. With one reading for every two increments, every second increment is higher, by 0.09, 0.07 and 0.17 °/s in x, y and z. With one reading for each, they differ by less than 0.005 °/s, and the disturbance is a part of the zero error |

@@ -2,8 +2,9 @@
 
 A motion sensor on a USB cable: a Black Pill (STM32F411) reads an ST LSM6DSV16X, a gyroscope and an accelerometer.
 
-So far the firmware reports once a second over USB how it is doing. It does not read the sensor yet. What it will decide
-and calculate is in `core/`, tested on a PC.
+The sensor measures 3200 times a second. The chip adds the samples up and sends 400 increments a second: how far the
+sensor turned and how hard it was pushed, with the time on the clock of the chip. Increments that follow each other can
+be joined without loss. Once a second it also reports how it is doing.
 
 ## Build
 

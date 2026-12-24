@@ -16,6 +16,7 @@ add_library(capsule_firmware OBJECT
     clock.c
     fault.c
     main.c
+    sensor.c
     usb.c)
 target_link_libraries(capsule_firmware PRIVATE
     capsule::core stm32cubemx pl::link pl::log pl::ringbuf pl::rtt capsule_options)
