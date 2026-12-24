@@ -1,37 +1,14 @@
 #include "message.h"
 
+#include "hex.test.hpp"
+
 #include <gtest/gtest.h>
 
 #include <array>
 #include <cstdint>
-#include <format>
-#include <fstream>
-#include <span>
-#include <string>
 
 namespace
 {
-
-/// The bytes of a message, as docs/protocol.md shows them.
-std::string example(const std::string &name)
-{
-    std::ifstream protocol(REPOSITORY "/docs/protocol.md");
-    for (std::string line; std::getline(protocol, line);) {
-        if (line.starts_with(name + " = ")) {
-            return line.substr(name.size() + 3);
-        }
-    }
-    return "missing";
-}
-
-std::string hex(std::span<const std::uint8_t> bytes)
-{
-    std::string digits;
-    for (const std::uint8_t byte : bytes) {
-        digits += std::format("{:02x}", byte);
-    }
-    return digits;
-}
 
 TEST(Message, WritesTheIncrementOfTheProtocol)
 {
@@ -43,7 +20,7 @@ TEST(Message, WritesTheIncrementOfTheProtocol)
         .temperature_c = 24.25F};
     std::array<std::uint8_t, MESSAGE_INCREMENT_BYTES> out{};
     message_put_increment(out.data(), &increment);
-    EXPECT_EQ(hex(out), example("INCREMENT"));
+    EXPECT_EQ(hex(out), hex(example("INCREMENT")));
 }
 
 TEST(Message, WritesTheStatusOfTheProtocol)
@@ -61,7 +38,7 @@ TEST(Message, WritesTheStatusOfTheProtocol)
     status.counts.stops[ACQ_OUT_OF_STEP] = 6;
     std::array<std::uint8_t, MESSAGE_STATUS_BYTES> out{};
     message_put_status(out.data(), &status);
-    EXPECT_EQ(hex(out), example("STATUS"));
+    EXPECT_EQ(hex(out), hex(example("STATUS")));
 }
 
 } // namespace

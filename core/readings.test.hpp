@@ -1,9 +1,9 @@
 // What the sensor sent while it lay on a table, from testdata/sensor-at-rest.txt.
 #pragma once
 
+#include "hex.test.hpp"
 #include "lsm6dsv16x.h"
 
-#include <charconv>
 #include <cstdint>
 #include <fstream>
 #include <span>
@@ -24,15 +24,6 @@ template <typename T>
 std::span<std::uint8_t, sizeof(T)> bytes_of(T &object)
 {
     return std::span<std::uint8_t, sizeof(T)>(reinterpret_cast<std::uint8_t *>(&object), sizeof(T));
-}
-
-inline void read_hex(const std::string &digits, std::span<std::uint8_t> bytes)
-{
-    const char *digit = digits.data();
-    for (std::uint8_t &byte : bytes) {
-        std::from_chars(digit, digit + 2, byte, 16);
-        digit += 2;
-    }
 }
 
 inline std::vector<Reading> sensor_at_rest()
