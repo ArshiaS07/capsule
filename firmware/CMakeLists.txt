@@ -14,6 +14,7 @@ add_subdirectory(cubemx/cmake/stm32cubemx SYSTEM)
 # of the HAL. From a static library it would not.
 add_library(capsule_firmware OBJECT
     clock.c
+    fault.c
     main.c)
 target_link_libraries(capsule_firmware PRIVATE
     capsule::core stm32cubemx pl::log pl::rtt capsule_options)
