@@ -32,7 +32,7 @@ if(CAPSULE_BUILD_TESTS)
         add_test(NAME Decode.${name} COMMAND capsule-decode ${ARGN})
         set_tests_properties(Decode.${name} PROPERTIES PASS_REGULAR_EXPRESSION "${expected}")
     endfunction()
-    capsule_decode_test(WritesEveryIncrement "rows: 400.*gaps: 0.*missing .s.: 0.0000.*clipped: 0"
+    capsule_decode_test(WritesEveryIncrement "started: 20[-0-9]+ [:0-9]+ UTC.*rows: 400.*gaps: 0.*missing .s.: 0.0000.*clipped: 0"
         ${recordings}/at-rest.bsr)
     capsule_decode_test(SaysWhatIsMissing "rows: 964.*gaps: 1.*missing .s.: 0.5959"
         ${recordings}/loose-wire.bsr)

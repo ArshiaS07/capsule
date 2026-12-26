@@ -28,6 +28,7 @@ A name and a value in each line go to the screen:
 
 | | |
 |---|---|
+| `started` | when the recording began, by the clock of the PC |
 | `rows` | increments in the table |
 | `gaps`, `missing [s]` | how often increments are missing, and for how long together |
 | `clipped` | rows with a clipped axis |

@@ -25,7 +25,10 @@ constexpr double kGravity = 9.80665;                // m/s^2, the standard one
 using Seconds = std::chrono::duration<double>;
 
 /// Lines of a name and a value, which are also YAML.
-void print_report(const Summary& summary, const LineReport& line) {
+void print_report(const pl::record::Reader& recording, const Summary& summary,
+                  const LineReport& line) {
+    std::println(stderr, "started: {:%F %T} UTC",
+                 std::chrono::floor<std::chrono::seconds>(recording.started_at()));
     Seconds missing{};
     for (const Hole& hole : summary.holes) {
         missing += hole.end - hole.start;
@@ -68,7 +71,7 @@ int run(const std::string& path) {
         std::println(stderr, "{}: no increment in {} bytes", path, decoder.report().bytes);
         return 1;
     }
-    print_report(summary, decoder.report());
+    print_report(*recording, summary, decoder.report());
     if (recording->damaged()) {
         std::println(stderr, "unreadable bytes at the end: {}", recording->unread_bytes());
     }

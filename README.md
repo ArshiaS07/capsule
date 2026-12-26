@@ -77,6 +77,7 @@ the capsule is ready.
 
 ```
 $ capsule-decode testdata/loose-wire.bsr > capsule.csv
+started: 2026-12-24 19:00:22 UTC
 rows: 964
 gaps: 1
 missing [s]: 0.5959
